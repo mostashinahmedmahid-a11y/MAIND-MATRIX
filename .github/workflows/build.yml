@@ -30,21 +30,28 @@ jobs:
           mv Godot_v4.3-stable_linux.x86_64 godot
           chmod +x godot
 
-      - name: Download Export Templates
+      - name: Download Export Templates & Extract Android Source
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
           mkdir -p ~/.local/share/godot/export_templates/4.3.stable
           unzip -q Godot_v4.3-stable_export_templates.tpz
           mv templates/* ~/.local/share/godot/export_templates/4.3.stable/
-          rm -rf templates Godot_v4.3-stable_export_templates.tpz
 
-      - name: Manually Install Android Build Template
-        run: |
-          mkdir -p android
-          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_android_source.zip
-          unzip -q -o Godot_v4.3-stable_android_source.zip -d android/build
-          rm -f Godot_v4.3-stable_android_source.zip
-          ls -la android/build/ | head -20
+          # Android build template ta tpz er bhitor thekei ache
+          echo "=== tpz contents ==="
+          ls -la templates/ | head -40
+          if [ -f templates/android_source.zip ]; then
+            mkdir -p android/build
+            unzip -q -o templates/android_source.zip -d android/build
+            echo "Android source extracted to android/build"
+            ls -la android/build/ | head -20
+          elif [ -f templates/android_debug.apk ]; then
+            echo "Found android_debug.apk - using non-gradle export"
+          else
+            echo "Searching for android files in templates..."
+            find templates/ -name "*android*" -maxdepth 2
+          fi
+          rm -rf templates Godot_v4.3-stable_export_templates.tpz
 
       - name: Setup Godot Editor Settings & Keystore
         run: |
