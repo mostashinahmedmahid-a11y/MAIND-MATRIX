@@ -37,17 +37,21 @@ jobs:
           unzip -q Godot_v4.3-stable_export_templates.tpz
           mv templates/* ~/.local/share/godot/export_templates/4.3.stable/
           rm -rf templates Godot_v4.3-stable_export_templates.tpz
-          echo "=== Android templates check ==="
+          echo "=== Templates installed ==="
           ls -la ~/.local/share/godot/export_templates/4.3.stable/ | grep -i android
 
-      - name: Setup Godot Editor Settings & Keystore
+      - name: Create Debug Keystore
         run: |
-          mkdir -p ~/.config/godot ~/.local/share/godot/keystores
+          mkdir -p ~/.local/share/godot/keystores
           keytool -keyalg RSA -genkeypair -alias androiddebugkey \
             -keypass android -keystore ~/.local/share/godot/keystores/debug.keystore \
             -storepass android -dname "CN=Android Debug,O=Android,C=US" \
             -validity 9999 -deststoretype pkcs12
+          ls -la ~/.local/share/godot/keystores/
 
+      - name: Write Editor Settings (Correct Godot 4.3 format)
+        run: |
+          mkdir -p ~/.config/godot
           cat > ~/.config/godot/editor_settings-4.3.tres << EOF
           [gd_resource type="EditorSettings" format=3]
 
@@ -58,12 +62,29 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
+          echo "=== Editor settings ==="
+          cat ~/.config/godot/editor_settings-4.3.tres
 
-      - name: Export APK
+      - name: Verify Paths
+        run: |
+          echo "ANDROID_HOME: $ANDROID_HOME"
+          echo "JAVA_HOME: $JAVA_HOME"
+          ls -la $ANDROID_HOME/platforms/ || echo "No platforms"
+          ls -la $ANDROID_HOME/build-tools/ || echo "No build-tools"
+          ls -la ~/.local/share/godot/export_templates/4.3.stable/ | head -20
+
+      - name: Export APK (with explicit paths)
+        env:
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+          JAVA_HOME: ${{ env.JAVA_HOME }}
         run: |
           mkdir -p build
-          ./godot --headless --path . --export-debug "Android" build/mindmatrix.apk
+          ./godot --headless --path . --export-debug "Android" build/mindmatrix.apk 2>&1 | tee export.log
+          echo "=== Build folder ==="
           ls -la build/
+          echo "=== Export log ==="
+          cat export.log
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
