@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#080D25">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MIND MATRIX</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="mind_matrix_192x192.png">
+<link rel="apple-touch-icon" href="mind_matrix_192x192.png">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: linear-gradient(135deg, #080D25 0%, #1a1a4e 50%, #0d1b3a 100%);
+    min-height: 100vh;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    overflow-x: hidden;
+  }
+  .container {
+    width: 100%;
+    max-width: 480px;
+    text-align: center;
+  }
+  h1 {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: #55DFFF;
+    text-shadow: 0 0 20px rgba(85, 223, 255, 0.6);
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #A8B8E8;
+    margin-bottom: 20px;
+  }
+  .stats {
+    display: flex;
+    justify-content: space-around;
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    padding: 10px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 12px;
+  }
+  .question-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .tile {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 900;
+    color: #fff;
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .tile.question {
+    background: linear-gradient(135deg, #3A4A7A, #4a5a8a);
+    font-size: 32px;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 4px 12px rgba(0,0,0,0.4), 0 0 0 0 rgba(85,223,255,0.7); }
+    50% { box-shadow: 0 4px 12px rgba(0,0,0,0.4), 0 0 0 8px rgba(85,223,255,0); }
+  }
+  .instruction {
+    font-size: 15px;
+    color: #DDE8FF;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .option {
+    padding: 20px 10px;
+    font-size: 26px;
+    font-weight: 900;
+    border: none;
+    border-radius: 14px;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    user-select: none;
+  }
+  .option:active { transform: scale(0.96); }
+  .option.correct {
+    background: linear-gradient(135deg, #10b981, #34d399) !important;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6) !important;
+    animation: correctPop 0.4s ease;
+  }
+  @keyframes correctPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  .option.wrong {
+    background: linear-gradient(135deg, #ef4444, #f87171) !important;
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6) !important;
+    animation: shake 0.4s ease;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+  .status {
+    min-height: 24px;
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 14px;
+  }
+  .status.correct { color: #6EE7B7; }
+  .status.wrong { color: #FB7185; }
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  .btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    transition: background 0.2s;
+  }
+  .btn:active { background: rgba(255,255,255,0.25); }
+  .btn.primary {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    color: #1a1a1a;
+  }
+  .hint {
+    min-height: 20px;
+    font-size: 13px;
+    color: #FBBF24;
+    margin-top: 10px;
+  }
+  .game-over {
+    padding: 30px 20px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 16px;
+  }
+  .game-over h2 {
+    font-size: 26px;
+    margin-bottom: 14px;
+    color: #FB7185;
+  }
+  .game-over p {
+    font-size: 16px;
+    margin-bottom: 20px;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>MIND MATRIX</h1>
+  <div class="subtitle">THINK • CONNECT • SOLVE</div>
+
+  <div id="gameScreen">
+    <div class="stats">
+      <span>LV <span id="level">01</span></span>
+      <span>SCORE <span id="score">0000</span></span>
+      <span id="lives">❤❤❤</span>
+    </div>
+
+    <div class="question-row" id="questionRow"></div>
+
+    <div class="instruction">WHICH TILE COMPLETES THE PATTERN?</div>
+    <div class="options" id="options"></div>
+
+    <div class="status" id="status">Find the rule. Tap the missing tile.</div>
+
+    <div class="btn-row">
+      <button class="btn" onclick="showHint()">💡 HINT</button>
+      <button class="btn primary" onclick="nextLevel()">NEXT LEVEL →</button>
+    </div>
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <div id="gameOverScreen" class="game-over hidden">
+    <h2>💀 GAME OVER</h2>
+    <p>Final Score: <b id="finalScore">0</b></p>
+    <p>Level Reached: <b id="finalLevel">0</b></p>
+    <button class="btn primary" onclick="restartGame()">PLAY AGAIN</button>
+  </div>
+</div>
+
+<script>
+let level = 1, score = 0, lives = 3;
+let answered = false;
+let currentPuzzle = null;
+let correctAnswer = 0;
+
+function generatePuzzle() {
+  const type = (level - 1) % 4;
+  let display, answer, hint;
+
+  if (type === 0) {
+    const start = Math.floor(Math.random() * 10) + 1;
+    const step = Math.floor(Math.random() * 8) + 2;
+    display = [start, start + step, start + 2 * step, "?"];
+    answer = start + 3 * step;
+    hint = "Each number increases by " + step + ".";
+  } else if (type === 1) {
+    const n = Math.floor(Math.random() * 5) + 3;
+    display = [n*n, (n+1)*(n+1), (n+2)*(n+2), "?"];
+    answer = (n+3) * (n+3);
+    hint = "These are perfect squares: " + n + "², " + (n+1) + "², " + (n+2) + "², ...";
+  } else if (type === 2) {
+    const a = Math.floor(Math.random() * 5) + 2;
+    display = [a, a*2, a*4, "?"];
+    answer = a * 8;
+    hint = "Each number is double the previous one.";
+  } else {
+    const x = Math.floor(Math.random() * 8) + 1;
+    const y = Math.floor(Math.random() * 5) + x + 1;
+    display = [x, y, x + y, "?"];
+    answer = x + 2 * y;
+    hint = "Each number is the sum of the two before it.";
+  }
+
+  return { display, answer, hint };
+}
+
+function makeOptions(correct) {
+  const opts = [correct];
+  let attempts = 0;
+  while (opts.length < 4 && attempts < 100) {
+    attempts++;
+    const offset = Math.floor(Math.random() * Math.max(3, Math.floor(correct * 0.5))) + 1;
+    const fake = correct + (Math.random() > 0.5 ? offset : -offset);
+    if (fake !== correct && fake > 0 && !opts.includes(fake)) opts.push(fake);
+  }
+  while (opts.length < 4) {
+    const f = Math.floor(Math.random() * 100) + 1;
+    if (!opts.includes(f)) opts.push(f);
+  }
+  return opts.sort(() => Math.random() - 0.5);
+}
+
+function buildBoard() {
+  answered = false;
+  currentPuzzle = generatePuzzle();
+  correctAnswer = currentPuzzle.answer;
+
+  document.getElementById("level").textContent = String(level).padStart(2, "0");
+  document.getElementById("score").textContent = String(score).padStart(4, "0");
+  document.getElementById("lives").textContent = "❤".repeat(Math.max(0, lives)) || "💀";
+  document.getElementById("status").textContent = "Find the rule. Tap the missing tile.";
+  document.getElementById("status").className = "status";
+  document.getElementById("hint").textContent = "";
+
+  const qRow = document.getElementById("questionRow");
+  qRow.innerHTML = "";
+  currentPuzzle.display.forEach((val, i) => {
+    const tile = document.createElement("div");
+    tile.className = "tile" + (val === "?" ? " question" : "");
+    tile.textContent = val;
+    qRow.appendChild(tile);
+  });
+
+  const opts = makeOptions(correctAnswer);
+  const optDiv = document.getElementById("options");
+  optDiv.innerHTML = "";
+  opts.forEach((val) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = val;
+    btn.onclick = () => chooseAnswer(val, btn);
+    optDiv.appendChild(btn);
+  });
+}
+
+function chooseAnswer(choice, btn) {
+  if (answered) return;
+  answered = true;
+
+  if (choice === correctAnswer) {
+    score += 100 + level * 10;
+    btn.classList.add("correct");
+    document.getElementById("status").textContent = "✅ CORRECT! +" + (100 + level * 10) + " points";
+    document.getElementById("status").className = "status correct";
+  } else {
+    lives--;
+    btn.classList.add("wrong");
+    document.getElementById("status").textContent = "❌ Wrong! Answer was " + correctAnswer;
+    document.getElementById("status").className = "status wrong";
+
+    document.querySelectorAll(".option").forEach(o => {
+      if (parseInt(o.textContent) === correctAnswer) o.classList.add("correct");
+    });
+
+    if (lives <= 0) {
+      setTimeout(gameOver, 1500);
+      return;
+    }
+  }
+
+  document.getElementById("score").textContent = String(score).padStart(4, "0");
+  document.getElementById("lives").textContent = "❤".repeat(Math.max(0, lives)) || "💀";
+}
+
+function showHint() {
+  if (currentPuzzle && currentPuzzle.hint) {
+    document.getElementById("hint").textContent = "💡 " + currentPuzzle.hint;
+  }
+}
+
+function nextLevel() {
+  if (lives <= 0) return;
+  level++;
+  buildBoard();
+}
+
+function gameOver() {
+  document.getElementById("gameScreen").classList.add("hidden");
+  document.getElementById("gameOverScreen").classList.remove("hidden");
+  document.getElementById("finalScore").textContent = score;
+  document.getElementById("finalLevel").textContent = level;
+}
+
+function restartGame() {
+  level = 1;
+  score = 0;
+  lives = 3;
+  document.getElementById("gameOverScreen").classList.add("hidden");
+  document.getElementById("gameScreen").classList.remove("hidden");
+  buildBoard();
+}
+
+buildBoard();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
