@@ -38,9 +38,13 @@ jobs:
           mv templates/* ~/.local/share/godot/export_templates/4.3.stable/
           rm -rf templates Godot_v4.3-stable_export_templates.tpz
 
-      - name: Install Android Build Template
+      - name: Manually Install Android Build Template
         run: |
-          ./godot --headless --path . --install-android-build-template --quit
+          mkdir -p android
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_android_source.zip
+          unzip -q -o Godot_v4.3-stable_android_source.zip -d android/build
+          rm -f Godot_v4.3-stable_android_source.zip
+          ls -la android/build/ | head -20
 
       - name: Setup Godot Editor Settings & Keystore
         run: |
@@ -60,9 +64,6 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
-
-          echo "SDK: $ANDROID_HOME | JDK: $JAVA_HOME"
-          cat ~/.config/godot/editor_settings-4.3.tres
 
       - name: Export APK
         run: |
