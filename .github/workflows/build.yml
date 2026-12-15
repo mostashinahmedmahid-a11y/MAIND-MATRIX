@@ -38,18 +38,42 @@ jobs:
           mv templates/* ~/.local/share/godot/export_templates/4.3.stable/
           rm -rf templates Godot_v4.3-stable_export_templates.tpz
 
-      - name: Create Debug Keystore
+      - name: Setup Godot Editor Settings & Keystore
         run: |
+          mkdir -p ~/.config/godot
           mkdir -p ~/.local/share/godot/keystores
+
+          # Create debug keystore
           keytool -keyalg RSA -genkeypair -alias androiddebugkey \
-            -keypass android -keystore debug.keystore -storepass android \
-            -dname "CN=Android Debug,O=Android,C=US" -validity 9999 \
-            -deststoretype pkcs12
+            -keypass android -keystore ~/.local/share/godot/keystores/debug.keystore \
+            -storepass android -dname "CN=Android Debug,O=Android,C=US" \
+            -validity 9999 -deststoretype pkcs12
+
+          # Write Godot editor settings with SDK & JDK paths
+          cat > ~/.config/godot/editor_settings-4.3.tres << 'EOF'
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "/home/runner/.local/share/godot/keystores/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+          # Replace $ANDROID_HOME and $JAVA_HOME with actual paths
+          sed -i "s|\$ANDROID_HOME|$ANDROID_HOME|g" ~/.config/godot/editor_settings-4.3.tres
+          sed -i "s|\$JAVA_HOME|$JAVA_HOME|g" ~/.config/godot/editor_settings-4.3.tres
+
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "JAVA_HOME=$JAVA_HOME"
+          cat ~/.config/godot/editor_settings-4.3.tres
 
       - name: Export APK
         run: |
           mkdir -p build
           ./godot --headless --path . --export-debug "Android" build/mindmatrix.apk
+          ls -la build/
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
