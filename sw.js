@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mind-matrix-v1';
+const CACHE_NAME = 'mind-matrix-v2';
 const ASSETS = [
   './',
   './index.html',
