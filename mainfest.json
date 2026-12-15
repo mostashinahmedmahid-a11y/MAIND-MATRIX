@@ -1,0 +1,19 @@
+{
+  "name": "MIND MATRIX",
+  "short_name": "MIND MATRIX",
+  "description": "3D Math Logic Puzzle",
+  "start_url": "/MAIND-MATRIX/index.html",
+  "scope": "/MAIND-MATRIX/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080D25",
+  "theme_color": "#080D25",
+  "icons": [
+    {
+      "src": "mind_matrix_192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
