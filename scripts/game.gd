@@ -1,5 +1,6 @@
 extends Node3D
 
+# ============ CONSTANTS ============
 const COLORS := [
 	Color("#35D7FF"),
 	Color("#A78BFA"),
@@ -11,6 +12,7 @@ const TILE_SPACING := 1.65
 const TOP_ROW_Z := -0.7
 const BOTTOM_ROW_Z := 1.5
 
+# ============ STATE ============
 var level := 1
 var score := 0
 var lives := 3
@@ -30,11 +32,13 @@ var root_ui: CanvasLayer
 
 var last_tap_time := 0.0
 
+# ============ READY ============
 func _ready() -> void:
 	_make_world()
 	_make_ui()
 	_build_board()
 
+# ============ WORLD SETUP ============
 func _make_world() -> void:
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
@@ -75,6 +79,7 @@ func _make_world() -> void:
 	floor_mesh.position.y = -0.28
 	add_child(floor_mesh)
 
+# ============ UI SETUP ============
 func _make_ui() -> void:
 	root_ui = CanvasLayer.new()
 	add_child(root_ui)
@@ -178,6 +183,7 @@ func _make_ui() -> void:
 	footer.add_theme_color_override("font_color", Color("#62739F"))
 	v.add_child(footer)
 
+# ============ PUZZLE GENERATOR ============
 func _generate_puzzle() -> Dictionary:
 	var puzzle_type := (level - 1) % 4
 	match puzzle_type:
@@ -216,6 +222,7 @@ func _generate_puzzle() -> Dictionary:
 			}
 	return {}
 
+# ============ BOARD BUILD ============
 func _build_board() -> void:
 	_clear_board()
 	answered = false
@@ -234,15 +241,15 @@ func _build_board() -> void:
 		var is_question := (i == 3)
 		_create_tile(pos, seq[i], i, is_question, -1)
 
-	var correct := current_puzzle["answer"]
-	var options := _make_options(correct)
+	var correct: int = int(current_puzzle["answer"])
+	var options: Array = _make_options(correct)
 	answer_index = options.find(correct)
 	for i in range(4):
 		var pos := Vector3((i - 1.5) * TILE_SPACING, 0.35, BOTTOM_ROW_Z)
 		_create_tile(pos, options[i], i, false, i)
 
 func _make_options(correct: int) -> Array:
-	var opts := [correct]
+	var opts: Array = [correct]
 	var attempts := 0
 	while opts.size() < 4 and attempts < 50:
 		attempts += 1
@@ -257,7 +264,7 @@ func _make_options(correct: int) -> Array:
 	opts.shuffle()
 	return opts
 
-func _create_tile(pos: Vector3, value, tile_id: int, is_question: bool, answer_id: int) -> void:
+func _create_tile(pos: Vector3, value: Variant, tile_id: int, is_question: bool, answer_id: int) -> void:
 	var mesh_instance := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = Vector3(TILE_SIZE, 0.32, TILE_SIZE)
@@ -315,21 +322,26 @@ func _clear_board() -> void:
 	labels.clear()
 	tile_bodies.clear()
 
+# ============ INPUT ============
 func _input(event: InputEvent) -> void:
 	var pos := Vector2.ZERO
 	var is_tap := false
+
 	if event is InputEventScreenTouch and event.pressed:
 		pos = event.position
 		is_tap = true
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		pos = event.position
 		is_tap = true
+
 	if not is_tap:
 		return
+
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - last_tap_time < 0.2:
 		return
 	last_tap_time = now
+
 	_handle_screen_tap(pos)
 
 func _handle_screen_tap(pos: Vector2) -> void:
@@ -347,14 +359,16 @@ func _handle_screen_tap(pos: Vector2) -> void:
 		return
 	var collider = result.collider
 	if collider and collider.has_meta("answer_id"):
-		var aid = collider.get_meta("answer_id")
+		var aid: int = int(collider.get_meta("answer_id"))
 		if aid >= 0:
 			_choose(aid)
 
+# ============ GAME LOGIC ============
 func _choose(choice: int) -> void:
 	if answered:
 		return
 	answered = true
+
 	if choice == answer_index:
 		score += 100 + level * 10
 		status_label.text = "✅ CORRECT! +%d points" % (100 + level * 10)
@@ -369,6 +383,7 @@ func _choose(choice: int) -> void:
 		if lives <= 0:
 			_game_over()
 			return
+
 	score_label.text = "SCORE %04d" % score
 	lives_label.text = "❤".repeat(max(0, lives))
 
@@ -383,7 +398,7 @@ func _highlight_tile(tile_id: int, color: Color) -> void:
 
 func _show_hint() -> void:
 	if current_puzzle.has("hint"):
-		hint_label.text = "💡 " + current_puzzle["hint"]
+		hint_label.text = "💡 " + str(current_puzzle["hint"])
 
 func _next_level() -> void:
 	if lives <= 0:
